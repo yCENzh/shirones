@@ -23,6 +23,7 @@ import { existsSync, realpathSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
+import { buildDevServerEnv } from "./dev-server-env.mjs";
 import { checkIconPipeline } from "./icon-contract.mjs";
 import {
 	ICON_PROBE_FILE,
@@ -640,10 +641,7 @@ async function checkDevServer() {
 	// and floods the workflow with full-reload errors.
 	const child = spawn(packageManager, ["exec", "astro", "dev", "--host", "127.0.0.1", "--port", String(port)], {
 		cwd: TEST_DIR,
-		env: {
-			...process.env,
-			NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --max-old-space-size=4096`.trim(),
-		},
+		env: buildDevServerEnv(),
 		stdio: ["ignore", "pipe", "pipe"],
 		detached: process.platform !== "win32",
 	});
